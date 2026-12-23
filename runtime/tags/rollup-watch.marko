@@ -1,0 +1,7 @@
+import getLatestManifest from "../latest-manifest.mjs";
+
+<await|manifest|=getLatestManifest($global.__rollupManifest)>
+  <for|entry| of=$global.__rollupEntries>
+    <${input.content}(entry, ...manifest)/>
+  </for>
+</await>

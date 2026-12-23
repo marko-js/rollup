@@ -6,5 +6,5 @@ var component_0 = {
   },
 };
 
-register("iKnY83y7", component_0);
+register("krDs6N3", component_0);
 init();

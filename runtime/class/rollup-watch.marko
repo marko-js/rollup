@@ -1,0 +1,19 @@
+import getLatestManifest from "../latest-manifest.mjs";
+$ const { renderBody } = input;
+$ const entries = out.global.__rollupEntries || (out.global.__rollupEntries = []);
+<await(getLatestManifest(out.global.__rollupManifest))>
+  <@then|manifest|>
+    $ let writtenEntries = entries.length;
+    <!-- The pages around this tag, then any rendered after it. -->
+    <for|i| from=0 to=(writtenEntries - 1)>
+      <${renderBody}(entries[i], ...manifest)/>
+    </for>
+    <__flush_here_and_after__>
+      $ const lastWrittenEntry = writtenEntries;
+      $ writtenEntries = entries.length;
+      <for|i| from=lastWrittenEntry to=(writtenEntries - 1)>
+        <${renderBody}(entries[i], ...manifest)/>
+      </for>
+    </>
+  </@then>
+</await>

@@ -3,7 +3,9 @@ import path from "path";
 import * as rollup from "rollup";
 import css from "rollup-plugin-postcss";
 import { toMatchFile } from "jest-file-snapshot";
-import ".."; // Ensure jest watches changes to the plugin.
+import { Compiler } from "@marko/compiler/core";
+import { create } from "..";
+import { bundle, cssText } from "./utils/project";
 
 const FIXTURES = path.join(__dirname, "fixtures");
 
@@ -19,8 +21,14 @@ fs.readdirSync(FIXTURES).forEach((fixture) => {
     if (Array.isArray(configs)) {
       let i = 0;
       const generated: rollup.RollupOutput[] = [];
-      for (const config of configs) {
-        generated.push(await generate(config));
+      const compile = jest.spyOn(Compiler.prototype, "compile");
+      try {
+        for (const config of configs) {
+          generated.push(await generate(config));
+        }
+        expect(new Set(compile.mock.contexts).size).toBe(1);
+      } finally {
+        compile.mockRestore();
       }
 
       for (const output of generated) {
@@ -61,4 +69,27 @@ fs.readdirSync(FIXTURES).forEach((fixture) => {
       });
     }
   });
+});
+
+test("rejects conflicting compiler options regardless of plugin order", () => {
+  const marko = create();
+  marko.browser({ runtimeId: "one" });
+  expect(() => marko.server({ runtimeId: "two" })).toThrow(/runtimeId/);
+});
+
+test("builds that are not linked each have their own options", async () => {
+  const marko = create();
+  const codes = await Promise.all(
+    ["one", "two", undefined].map((runtimeId) =>
+      bundle({
+        input: path.join(FIXTURES, "browser-hydrate-entry/src/index.marko"),
+        plugins: [marko.browser({ runtimeId }), cssText],
+      })
+    )
+  );
+  expect(codes.map((code) => /init\((.*?)\)/.exec(code)![1])).toEqual([
+    '"one"',
+    '"two"',
+    "",
+  ]);
 });
