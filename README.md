@@ -18,8 +18,8 @@
     <img src="https://github.com/marko-js/rollup/actions/workflows/ci.yml/badge.svg" alt="Build status"/>
   </a>
   <!-- Coverage -->
-  <a href="https://coveralls.io/github/marko-js/rollup">
-    <img src="https://img.shields.io/coveralls/marko-js/rollup.svg" alt="Test Coverage"/>
+  <a href="https://codecov.io/gh/marko-js/rollup">
+    <img src="https://codecov.io/gh/marko-js/rollup/branch/main/graph/badge.svg" alt="Test Coverage"/>
   </a>
   <!-- NPM Version -->
   <a href="https://npmjs.org/package/@marko/rollup">
@@ -81,6 +81,8 @@ Likewise, if bundling the components for the server use `marko.server()` as the 
 # Linked config
 
 If you use _both_ the `server` and `browser` plugins (in a [multi rollup config setup](https://rollupjs.org/guide/en/#configuration-files:~:text=export%20an%20array)) `@marko/rollup` will go into a _linked_ mode.
+Linked plugins share one Marko compiler. Set `compiler`, `translator` and `runtimeId` on either plugin. If you set an option on both, the values must agree.
+
 In the linked mode you will have access to the [`<rollup>` tag](#rollup-tag) on the server, and the browser config
 will automatically have the [`input`](https://rollupjs.org/guide/en/#input) option set.
 
@@ -99,6 +101,17 @@ export default [{
     ...
   ]
 }];
+```
+
+If you set Rollup's [`watch.include`](https://rollupjs.org/configuration-options/#watch-include) option, linked or not, also include the temporary files that tell it about new tags and pages:
+
+```javascript
+export default {
+  watch: {
+    include: ["src/**", "**/marko-rollup-*/**"],
+  },
+  ...
+};
 ```
 
 ## `<rollup>` tag
@@ -124,6 +137,32 @@ The second parameter `output` is an array of `AssetInfo | ChunkInfo` objects wit
     </if>
   </rollup>
 </head>
+```
+
+With the tags api, which is the only one in Marko 6, write the native script tag as `<html-script>`:
+
+```marko
+<head>
+  <rollup|entry, output|>
+    <const/entryChunk=output.find(chunk => chunk.name === entry)/>
+
+    <if=entryChunk.size /* skip scripts all together if empty js file */>
+      <html-script async type="module" src=entryChunk.fileName/>
+    </if>
+  </rollup>
+</head>
+```
+
+There, the tag only has the entries rendered before it. If a page is given other templates that your JavaScript imports, put the tag after them:
+
+```marko
+<body>
+  <${input.child}/>
+
+  <rollup|entry, output|>
+    <html-script async type="module" src=output.find(chunk => chunk.name === entry).fileName/>
+  </rollup>
+</body>
 ```
 
 Ultimately it is up to you to map the chunk data (sometimes referred to as a manifest) into the `<link>`'s and `<script>`'s rendered by your application.
@@ -186,16 +225,36 @@ export default {
 
 Both the `server` and `browser` plugins can receive the same options.
 
-### options.babelConfig
+### Babel
 
-You can manually override the Babel configuration used by passing a `babelConfig` object to the `@marko/rollup` plugin. By default Babels regular [config file resolution](https://babeljs.io/docs/en/config-files) will be used.
+Marko templates are compiled without Babel's config files, and the plugins no longer take a `babelConfig` option. To run Babel over the compiled templates, add a Babel plugin that also handles `.marko` files. It must be the last one, as the others turn CommonJS modules and `style` blocks into the JavaScript it reads. `@rollup/plugin-babel` needs Babel 7, so install that version:
+
+```console
+npm install --save-dev @rollup/plugin-babel@7 @babel/core@7 @babel/preset-env@7
+```
 
 ```javascript
-marko.browser({
-  babelConfig: {
-    presets: ["@babel/preset-env"],
-  },
-});
+import nodeResolve from "@rollup/plugin-node-resolve";
+import commonjs from "@rollup/plugin-commonjs";
+import postcss from "rollup-plugin-postcss";
+import { babel } from "@rollup/plugin-babel";
+import marko from "@marko/rollup";
+
+export default {
+  input: "./my-marko-page.marko",
+  output: { dir: "dist" },
+  plugins: [
+    marko.browser(),
+    nodeResolve({ browser: true, extensions: [".js", ".marko"] }),
+    commonjs({ extensions: [".js", ".marko"] }),
+    postcss({ extract: true }),
+    babel({
+      babelHelpers: "bundled",
+      extensions: [".js", ".marko"],
+      presets: ["@babel/preset-env"],
+    }),
+  ],
+};
 ```
 
 ### options.runtimeId
@@ -239,6 +298,14 @@ marko.browser({
   },
 });
 ```
+
+# Upgrading from version 4
+
+- **Update Marko, its compiler and Rollup.** This version works with Marko 5.44 or 6.6 and newer, `@marko/compiler` 5.46 and Rollup 4.
+- **Use Node 22.12 or newer.** The package is now an ES module only. Both `import marko from "@marko/rollup"` and `require("@marko/rollup").default` still work, as these versions of Node can `require` ES modules. A CommonJS config in TypeScript needs `"module": "nodenext"` or `"node20"` in its `tsconfig.json`: `"node16"` rejects the import.
+- **Replace `babelConfig` with a Babel plugin.** The option now throws an error, and Babel's config files no longer apply to templates. See [Babel](#babel).
+- **Give the `compiler` option a package name.** It no longer takes a path.
+- **Check plugins that match a `style` block's file name.** The block in `page.marko` is now the module `page.marko?marko-virtual=.css`, not `page.marko.css`. It still ends with `.css`, or the extension you gave the block.
 
 ## Code of Conduct
 

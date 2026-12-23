@@ -1,13 +1,13 @@
 {
-  "files": [],
-  "extends": "./tsconfig.base.json",
+  "include": ["src"],
   "compilerOptions": {
-    "noEmit": true,
-    "module": "es2020"
-  },
-  "references": [
-    { "path": "./tsconfig.cjs.json" },
-    { "path": "./tsconfig.esm.json" },
-    { "path": "./tsconfig.lint.json" }
-  ]
+    "lib": ["es2022"],
+    "strict": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "stripInternal": true,
+    "noEmit": true
+  }
 }

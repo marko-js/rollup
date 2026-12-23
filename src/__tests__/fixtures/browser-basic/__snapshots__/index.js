@@ -1,33 +1,32 @@
-import { t } from 'marko/dist/runtime/vdom/index.js';
-import _marko_createElement from 'marko/dist/runtime/vdom/helpers/v-element.js';
-import _marko_renderer from 'marko/dist/runtime/components/renderer.js';
-import { r } from 'marko/dist/runtime/components/registry';
+import { t, f } from 'marko/dist/runtime/vdom/index.js';
+import _marko_constElement from 'marko/dist/runtime/vdom/helpers/const-element.js';
+import { r } from 'marko/dist/runtime/components/registry.js';
 import _marko_defineComponent from 'marko/dist/runtime/components/defineComponent.js';
 import _marko_tag from 'marko/dist/runtime/helpers/render-tag.js';
 
-const _marko_componentType$2 = "NApEsAbr",
+const _marko_componentType$2 = "wym2FY4",
   _marko_template$2 = t(_marko_componentType$2);
-const _marko_node = _marko_createElement("div", {
+const _marko_node = _marko_constElement("div", {
   "id": "class"
-}, "0", null, 0, 1);
+}, 0);
 r(_marko_componentType$2, () => _marko_template$2);
 const _marko_component$2 = {
   onMount() {
     console.log("mounted");
   }
 };
-_marko_template$2._ = _marko_renderer(function (input, out, _componentDef, _component, state, $global) {
+_marko_template$2._ = f(function (input, out, _componentDef, _component, state, $global) {
   out.n(_marko_node, _component);
 }, {
   t: _marko_componentType$2
 }, _marko_component$2);
 _marko_template$2.Component = _marko_defineComponent(_marko_component$2, _marko_template$2._);
 
-const _marko_componentType$1 = "XB6QxsYj",
+const _marko_componentType$1 = "QbaGEz5",
   _marko_template$1 = t(_marko_componentType$1);
 r(_marko_componentType$1, () => _marko_template$1);
 const _marko_component$1 = {};
-_marko_template$1._ = _marko_renderer(function (input, out, _componentDef, _component, state, $global) {
+_marko_template$1._ = f(function (input, out, _componentDef, _component, state, $global) {
   out.be("div", {
     "id": "implicit"
   }, "0", _component, null, 1);
@@ -39,11 +38,11 @@ _marko_template$1._ = _marko_renderer(function (input, out, _componentDef, _comp
 }, _marko_component$1);
 _marko_template$1.Component = _marko_defineComponent(_marko_component$1, _marko_template$1._);
 
-const _marko_componentType = "aXMop0py",
+const _marko_componentType = "WyhjLZC",
   _marko_template = t(_marko_componentType);
 r(_marko_componentType, () => _marko_template);
 const _marko_component = {};
-_marko_template._ = _marko_renderer(function (input, out, _componentDef, _component, state, $global) {
+_marko_template._ = f(function (input, out, _componentDef, _component, state, $global) {
   out.be("div", {
     "id": "page"
   }, "0", _component, null, 1);
