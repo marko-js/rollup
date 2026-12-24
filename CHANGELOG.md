@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0](https://github.com/marko-js/rollup/compare/v4.0.3...v5.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* Node 22.12, Rollup 4, `@marko/compiler` 5.46, and Marko 5.44
+or 6.6 are the oldest versions supported, and the package is an ES module only.
+Replace the `babelConfig` option with a Babel plugin, and a path given as
+`compiler` with a package name. A `style` block is now the module
+`page.marko?marko-virtual=.css`, not `page.marko.css`. See "Upgrading from
+version 4" in the README.
+
+### Features
+
+* use the Marko compiler's new API and support Marko 6 ([dd8b78b](https://github.com/marko-js/rollup/commit/dd8b78b467c13f92ef074830788410490731da5a))
+
 ### [4.0.3](https://github.com/marko-js/rollup/compare/v4.0.2...v4.0.3) (2023-05-19)
 
 
